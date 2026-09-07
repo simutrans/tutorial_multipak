@@ -944,6 +944,11 @@ class tutorial.chapter_03 extends basic_chapter
             //Creea un cuadro label
             label_bord(limit_ch3_rail_line_2b.a, limit_ch3_rail_line_2b.b, 0, true, "X") // delete
 
+            local r = my_tile(way2_fac2_fac3[3]).find_object(mo_way)
+            if ( r ) {
+              r.unmark()
+            }
+
             // rules for build station way
             rules.clear_way_tool_rect( player_all, tool_build_way, wt_rail, "", limit_ch3_rail_line_2b.a, limit_ch3_rail_line_2b.b, true )
             rules.allow_way_tool_rect( player_all, tool_build_way, wt_rail, "", way2_fac2_fac3[4], way2_fac2_fac3[5] )
@@ -958,6 +963,7 @@ class tutorial.chapter_03 extends basic_chapter
             } else {
               r.mark()
             }
+
            }
           else if ( pot[1] == 1 ) {
             label_x.create(way2_fac2_fac3[4], pl_unown, translate("Build Rails form here"))
@@ -980,6 +986,8 @@ class tutorial.chapter_03 extends basic_chapter
             my_tile(way2_fac2_fac3[5]).remove_object(player_x(1), mo_label)
             //elimina el cuadro label
             label_bord(limit_ch3_rail_line_2b.a, limit_ch3_rail_line_2b.b, 0, true, "X") // delete
+
+            rules.clear_way_tool_rect( player_all, tool_build_way, wt_rail, "", way2_fac2_fac3[4], way2_fac2_fac3[5], true )
 
             pot[2] = 1
           } else  if ( my_tile(way2_fac2_fac3[4]).find_object(mo_way) ) {
@@ -1576,22 +1584,16 @@ class tutorial.chapter_03 extends basic_chapter
           break
 
         //Construye rieles y deposito
-        if (pos.x>=ch3_rail_depot2.a.x && pos.y>=ch3_rail_depot2.a.y && pos.x<=ch3_rail_depot2.b.x && pos.y<=ch3_rail_depot2.b.y){
-          if ( pot[0] == 0) {
-            // check selected halt accept goods
-            local s = check_select_station(name, wt_rail, good_alias.goods)
-            if ( s != null ) return s
-          }
-          else if ( pot[0] == 1 && pot[1] == 0 )
-            if(tool_id==tool_build_depot)
-              return null
-            else
-              return get_tile_message(12, ch3_rail_depot2.a) //translate("You must build the train depot in")+" ("+ch3_rail_depot2.a.tostring()+")."
+        if ( pot[0] == 0) {
+          local s = check_select_way(name, gl_wt)
+          if ( s != null ) { return s } else { return null }
         }
-        else if ( pot[0] == 0 )
-          return translate("You must build track in")+" ("+ch3_rail_depot2.a.tostring()+")."
-        else if (pot[0]==1 && pot[1]==0)
-          return result = get_tile_message(12, ch3_rail_depot2.a) //translate("You must build the train depot in")+" ("+ch3_rail_depot2.a.tostring()+")."
+        else if ( pot[0] == 1 && pot[1] == 0 ) {
+          if ( tool_id == tool_build_depot )
+            return null
+          else
+            return get_tile_message(12, ch3_rail_depot2.a) //translate("You must build the train depot in")+" ("+ch3_rail_depot2.a.tostring()+")."
+        }
 
         local t = tile_x(pos.x, pos.y, pos.z)
         local building = t.find_object(mo_building)
