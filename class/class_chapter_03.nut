@@ -979,7 +979,7 @@ class tutorial.chapter_03 extends basic_chapter
             }
           }
 
-          if ( test_select_way(my_tile(way2_fac2_fac3[0]), my_tile(way2_fac2_fac3[5]), wt_rail) ){
+          if ( test_select_way(my_tile(way2_fac2_fac3[0]), my_tile(way2_fac2_fac3[5]), wt_rail) ) {
             local r = my_tile(way2_fac2_fac3[4]).find_object(mo_way)
             if ( r ) { r.unmark() }
             my_tile(way2_fac2_fac3[4]).remove_object(player_x(1), mo_label)
@@ -1097,9 +1097,14 @@ class tutorial.chapter_03 extends basic_chapter
         }
 
         if ( pot[3] == 1 && pot[4] == 0 ) {
-          this.next_step()
           reset_stop_flag()
           reached = 0
+
+          this.next_step()
+
+          //rules.clear_way_tool_rect( player_all, tool_build_way, wt_rail, "", limit_ch3_rail_line_2b.a, limit_ch3_rail_line_2b.b, true )
+          rules.allow_way_tool_rect( player_all, tool_build_way, wt_rail, "", way3_cy1_cy3.a, way3_cy1_cy3.b )
+
         }
 
         //return 40
@@ -1108,19 +1113,29 @@ class tutorial.chapter_03 extends basic_chapter
         persistent.ch_max_sub_steps = 5
         //Para el tramo de via
         if ( pot[0] == 0 ) {
-          local coora = coord3d(way3_cy1_cy3.a.x, way3_cy1_cy3.a.y, way3_cy1_cy3.a.z)
-          local coorb = coord3d(way3_cy1_cy3.b.x, way3_cy1_cy3.b.y, way3_cy1_cy3.b.z)
-          local obj = false
-          local tunnel = false
-          local dir = get_dir_start(coora)
-          r_way = get_fullway(coora, coorb, dir, obj, tunnel)
-          if (r_way.r){
-            pot[0]=1
+
+
+          if ( test_select_way(my_tile(way3_cy1_cy3.a), my_tile(way3_cy1_cy3.b), wt_rail) ) {
+            pot[0] = 1
             //return 45
+            local r = my_tile(way3_cy1_cy3.a).find_object(mo_way)
+            if ( dir.is_twoway(r.get_dirs()) ) {
+              r.unmark()
+              check_way_last_tile = way3_cy1_cy3.b
+              mark_way_last_tile()
+            }
+          } else {
+
+            local r = my_tile(way3_cy1_cy3.a).find_object(mo_way)
+            if ( dir.is_twoway(r.get_dirs()) ) {
+              r.unmark()
+              mark_way_last_tile()
+            } else {
+              r.mark()
+            }
           }
-        }
-        //Para el puente
-        else if (pot[0]==1 && pot[1]==0){
+        } else if (pot[0]==1 && pot[1]==0) {
+          //Para el puente
           persistent.ch_sub_step = 1  // sub step finish
           local tile = my_tile(bridge3_coords.a)
           if ((!tile.find_object(mo_bridge))){
@@ -1178,8 +1193,9 @@ class tutorial.chapter_03 extends basic_chapter
           local dir = get_dir_start(coora)
           r_way = get_fullway(coora, coorb, dir, obj, tunnel)
           //gui.add_message("plus "+r_way.p)
-          if (r_way.r){
-            pot[3]=1
+
+          if ( r_way.r ) {
+            pot[3] = 1
             //return 45
           }
 
@@ -1649,12 +1665,8 @@ class tutorial.chapter_03 extends basic_chapter
         local way = t.find_object(mo_way)
         //Construye tramo de via para el tunel
         if (pot[0]==0){
-          if (pos.x>=c_way3_lim.a.x && pos.y<=c_way3_lim.a.y && pos.x<=c_way3_lim.b.x && pos.y>=c_way3_lim.b.y){
-            if (tool_id==tool_build_way || tool_id == tool_build_bridge || tool_id == tool_build_tunnel){
-              return all_control(result, gl_wt, gl_st, tool_id, pos, r_way.c, name)
-            }
-          }
-          else return  get_tile_message(11, r_way.c) //translate("Connect the Track here")+" ("+coord3d_to_string(r_way.c)+")."
+          local s = check_select_way(name, gl_wt)
+          if ( s != null ) { return s } else { return null }
         }
         //Construye un puente
         else if (pot[0]==1 && pot[1]==0){
