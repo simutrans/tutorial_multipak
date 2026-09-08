@@ -642,8 +642,10 @@ class tutorial.chapter_03 extends basic_chapter
             rules.allow_way_tool_rect( player_all, tool_build_bridge, wt_rail, "", bridge2_coords.a, bridge2_coords.a )
             rules.allow_way_tool_cube( player_all, tool_build_bridge, wt_rail, "", cube[0], cube[1] )
 
-            local r = my_tile(check_way_mark_tile).find_object(mo_way)
-            if ( r ) { r.unmark() }
+            if ( check_way_mark_tile != null ) {
+              local r = my_tile(check_way_mark_tile).find_object(mo_way)
+              if ( r ) { r.unmark() }
+            }
 
           } else {
             mark_way_last_tile()
@@ -703,7 +705,7 @@ class tutorial.chapter_03 extends basic_chapter
             label_bord(limit_ch3_rail_line_1b.a, limit_ch3_rail_line_1b.b, 0, false, "X") //set
 
             local r = my_tile(way2_fac1_fac2[3]).find_object(mo_way)
-            if ( dir.is_twoway(r.get_dirs()) ) {
+            if ( r && dir.is_twoway(r.get_dirs()) ) {
               r.unmark()
               //unmark_waybuild()
               mark_way_last_tile()
@@ -809,8 +811,8 @@ class tutorial.chapter_03 extends basic_chapter
 
         else if(pot[0] == 1 && pot[1] == 0){
           persistent.ch_sub_step = 1  // sub step finish
-          local label = tile.find_object(mo_label)
           if( !my_tile(ch3_rail_depot1.b).find_object(mo_depot_rail) ) {
+            local label = my_tile(ch3_rail_depot1.b).find_object(mo_label)
             label.set_text(translate("Build Train Depot here!."))
           }
           else{
@@ -1121,8 +1123,7 @@ class tutorial.chapter_03 extends basic_chapter
             local r = my_tile(way3_cy1_cy3.a).find_object(mo_way)
             if ( dir.is_twoway(r.get_dirs()) ) {
               r.unmark()
-              check_way_last_tile = way3_cy1_cy3.b
-              mark_way_last_tile()
+              unmark_waybuild()
             }
           } else {
 
@@ -2126,16 +2127,20 @@ class tutorial.chapter_03 extends basic_chapter
   function script_text()
   {
     local way = tile_x(r_way.c.x, r_way.c.y, r_way.c.z).find_object(mo_way)
-    if(way) way.unmark()
+    if ( way ) way.unmark()
+
+    rules.allow_way_tool_rect(player_all, tool_build_way, wt_rail, 0, coord(0, 0), coord(191, 511) )
+    rules.allow_way_tool_rect(player_all, tool_build_bridge, wt_rail, 0, coord(0, 0), coord(191, 511) )
+    rules.allow_way_tool_rect(player_all, tool_build_tunnel, wt_rail, 0, coord(0, 0), coord(191, 511) )
 
     local player = player_x(0)
     switch (this.step) {
       case 1:
-        if(pot[0]==0){
-          pot[0]=1
+        if ( pot[0] == 0 ) {
+          pot[0] = 1
         }
-        if (pot[2]==0){
-          pot[2]=1
+        if ( pot[2] == 0 ) {
+          pot[2] = 1
         }
         return null
         break;
