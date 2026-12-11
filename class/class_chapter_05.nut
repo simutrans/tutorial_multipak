@@ -346,7 +346,7 @@ class tutorial.chapter_05 extends basic_chapter
 
           if(!t_start.find_object(mo_way)){
             local label = t_start.find_object(mo_label)
-            if(label.get_text()== "X")
+            if(label && label.get_text() == "X")
               t_start.remove_object(player_x(1), mo_label)
 
             label_x.create(t_start, pl_unown, translate("Place the Road here!."))
@@ -355,7 +355,7 @@ class tutorial.chapter_05 extends basic_chapter
 
           if(!t_end.find_object(mo_way)){
             local label = t_end.find_object(mo_label)
-            if(label.get_text()== "X")
+            if(label && label.get_text() == "X")
               t_end.remove_object(player_x(1), mo_label)
 
             label_x.create(t_end, pl_unown, translate("Place the Road here!."))
